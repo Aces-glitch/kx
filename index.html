@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>开欣幼儿园 · 消防巡检</title>
+  <style>
+    :root {
+      --primary: #e63946; --primary-light: #fce4e4; --success: #2a9d8f; --success-light: #e6f7f4;
+      --warning: #e76f51; --text: #2c3e50; --text-secondary: #6b7280; --bg: #f8fafc;
+      --card-bg: #ffffff; --border: #e5e7eb; --radius: 16px; --radius-sm: 12px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: var(--font); background: var(--bg); color: var(--text);
+      min-height: 100vh; padding-bottom: 20px; -webkit-tap-highlight-color: transparent;
+    }
+    .app-container { max-width: 500px; margin: 0 auto; padding: 12px; }
+    .navbar {
+      background: white; padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04); position: sticky; top: 0; z-index: 100;
+      border-radius: 0 0 var(--radius) var(--radius); margin-bottom: 12px;
+    }
+    .nav-back { width: 34px; height: 34px; border-radius: 50%; background: #f3f4f6; border: none; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #4b5563; }
+    .nav-title { font-weight: 700; font-size: 18px; flex: 1; }
+    .card { background: var(--card-bg); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .card-title { font-weight: 700; font-size: 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #fef2f2; color: #dc2626; margin-left: auto; }
+    .badge.green { background: #d1fae5; color: #065f46; }
+    .form-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .form-group { flex: 1; min-width: 100px; display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .form-group input, .form-group select, .form-group textarea {
+      height: 40px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+      padding: 0 10px; font-size: 14px; background: #fafafa; width: 100%; font-family: inherit;
+    }
+    .form-group textarea { height: auto; padding: 8px; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); background: white; }
+    .checklist-item { background: #fafbfc; border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px; border: 2px solid #f3f4f6; }
+    .checklist-item.issue { border-color: #fecaca; background: #fffbfb; }
+    .item-row { display: flex; align-items: center; gap: 10px; }
+    .item-number { width: 28px; height: 28px; border-radius: 50%; background: #e63946; color: white; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .item-label { flex: 1; font-weight: 600; font-size: 14px; }
+    .toggle-group { display: flex; gap: 6px; flex-shrink: 0; }
+    .toggle-btn { width: 36px; height: 36px; border-radius: 18px; border: 2px solid #e5e7eb; background: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .toggle-btn.pass { color: #2a9d8f; border-color: #d1fae5; }
+    .toggle-btn.pass.active { background: #2a9d8f; color: white; border-color: #2a9d8f; }
+    .toggle-btn.fail { color: #e76f51; border-color: #fee2e2; }
+    .toggle-btn.fail.active { background: #e76f51; color: white; border-color: #e76f51; }
+    .issue-detail { margin-top: 8px; display: none; }
+    .checklist-item.issue .issue-detail { display: block; }
+    .issue-detail textarea { width: 100%; height: 52px; border-radius: 8px; border: 2px solid #e5e7eb; padding: 8px; font-size: 13px; resize: vertical; font-family: inherit; background: white; }
+    .btn { height: 44px; border-radius: 22px; border: none; font-weight: 700; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 20px; font-family: inherit; }
+    .btn-primary { background: linear-gradient(135deg, #c1121f, #e63946); color: white; width: 100%; box-shadow: 0 4px 12px rgba(230,57,70,0.3); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.6; pointer-events: none; }
+    .btn-outline { background: white; border: 2px solid var(--border); color: var(--text-secondary); }
+    .btn-danger { background: #fee2e2; color: #dc2626; border: 2px solid #fecaca; }
+    .btn-sm { height: 32px; font-size: 13px; padding: 0 14px; border-radius: 16px; }
+    .stats-row { display: flex; gap: 10px; margin-bottom: 14px; }
+    .stat-box { flex:1; background: white; border-radius: var(--radius-sm); padding: 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .stat-num { font-size: 28px; font-weight: 800; }
+    .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .device-row { display: flex; align-items: center; justify-content: space-between; background: white; padding: 12px; border-radius: var(--radius-sm); margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .device-info { flex:1; min-width:0; }
+    .device-name { font-weight: 700; font-size: 15px; }
+    .device-location { font-size: 12px; color: var(--text-secondary); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; background: #d1d5db; }
+    .status-dot.checked { background: #2a9d8f; }
+    .status-dot.abnormal { background: #e76f51; }
+    .month-selector { display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 12px; }
+    .month-selector button { background: none; border: none; font-size: 20px; cursor: pointer; padding: 8px; }
+    .month-selector span { font-weight: 700; font-size: 16px; }
+    .search-box { margin-bottom: 12px; }
+    .search-box input { width: 100%; height: 40px; border-radius: 20px; border: 2px solid var(--border); padding: 0 16px; font-size: 14px; }
+    .autocomplete-list { position: absolute; background: white; border: 2px solid var(--border); border-radius: 12px; width: calc(100% - 24px); max-height: 160px; overflow-y: auto; z-index: 200; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-top: 4px; display: none; }
+    .autocomplete-item { padding: 10px 14px; font-size: 14px; cursor: pointer; }
+    .autocomplete-item:active { background: #f3f4f6; }
+    .rectified-badge { background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
+    .unrectified-badge { background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
+    .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #1f2937; color: white; padding: 10px 24px; border-radius: 30px; font-weight: 600; font-size: 14px; z-index: 300; opacity: 0; pointer-events: none; transition: 0.3s; }
+    .toast.show { opacity: 1; }
+    .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 400; gap: 16px; }
+    .loading-overlay .spinner { width: 40px; height: 40px; border: 4px solid #e5e7eb; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-overlay .msg { color: var(--text-secondary); font-weight: 600; font-size: 14px; }
+    .error-banner { background: #fef2f2; border: 2px solid #fecaca; border-radius: var(--radius-sm); padding: 16px; text-align: center; margin-bottom: 14px; }
+    .error-banner button { margin-top: 8px; }
+    .syncing-indicator { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; margin-left: 4px; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-container"></div>
+  <div class="toast" id="toast"></div>
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="msg" id="loadingMsg">加载数据中...</div>
+  </div>
+
+  <!-- ============================================================
+   配置说明：将下面两行替换为你的 Supabase 项目信息
+   1. 注册 https://supabase.com → 创建项目
+   2. 项目 Settings → API → 复制 Project URL 和 anon/public key
+   ============================================================ -->
+  <script type="module">
+    // 替换为你的 Supabase 项目 URL 和 anon key
+    const SUPABASE_URL = 'https://hvgvivqgawwyalocskvv.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2Z3ZpdnFnYXd3eWFsb2Nza3Z2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1NzM1MzIsImV4cCI6MjA5NTE0OTUzMn0.a885pa0f9X_x0kb-igB0Y0RU3w9706cEAD50d6FggKk';
+
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ---------- 数据映射 ----------
+    const recordToDb = r => ({
+      id: r.id, device_id: r.deviceId, device_name: r.deviceName, type: r.type,
+      date: r.date, inspector: r.inspector, items: r.items, overall: r.overall,
+      timestamp: r.timestamp, rectification: r.rectification
+    });
+    const dbToRecord = r => ({
+      id: r.id, deviceId: r.device_id, deviceName: r.device_name, type: r.type,
+      date: r.date, inspector: r.inspector, items: r.items, overall: r.overall,
+      timestamp: r.timestamp, rectification: r.rectification
+    });
+
+    // ---------- 全局状态（内存缓存） ----------
+    const DEFAULT_DEVICES = [
+      { id: 'hydrant_b1_6', type: 'hydrant', name: '地下室6号组合式消防栓', location: '地下一层东侧' },
+      { id: 'hydrant_1_1', type: 'hydrant', name: '1楼1号组合式消防栓', location: '一楼大厅' },
+      { id: 'ext_small1_a', type: 'extinguisher', name: '小一班灭火器A', location: '小一班教室' },
+      { id: 'ext_small1_b', type: 'extinguisher', name: '小一班灭火器B', location: '小一班教室' },
+    ];
+    let appData = { devices: [], records: [], inspector: '' };
+    let currentView = 'home', viewData = {};
+    const loadedMonths = new Set(); // 已从服务器拉取的月份
+
+    // ---------- 工具函数 ----------
+    const appEl = document.getElementById('app');
+    const loadingEl = document.getElementById('loadingOverlay');
+    const loadingMsgEl = document.getElementById('loadingMsg');
+    const navigate = (view, data = {}) => { currentView = view; viewData = data; render(); };
+
+    function showLoading(msg = '加载中...') { loadingMsgEl.textContent = msg; loadingEl.style.display = 'flex'; }
+    function hideLoading() { loadingEl.style.display = 'none'; }
+    function escapeHtml(s) { return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]); }
+    function showToast(msg) {
+      const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+    function getDeviceById(id) { return appData.devices.find(d => d.id === id); }
+    function getDeviceIcon(type) { return type === 'hydrant' ? '🛡️' : '🧯'; }
+
+    const HYDRANT_ITEMS = [
+      { key: 'h1', text: '外形完好，无变形、裂纹等情况', group: '消防栓' },
+      { key: 'h2', text: '阀门开闭正常，无卡住和漏水现象', group: '消防栓' },
+      { key: 'h3', text: '水流充足稳定，无噪音或泄露', group: '消防栓' },
+      { key: 'h4', text: '接头和连接紧固，无松动或渗漏现象', group: '消防栓' },
+      { key: 'e1', text: '保险销、铅封完好，无丢失', group: '灭火器' },
+      { key: 'e2', text: '筒体无锈迹、变形现象', group: '灭火器' },
+      { key: 'e3', text: '铭牌完整清晰、有效期正常、压力表指示正常', group: '灭火器' },
+      { key: 'e4', text: '喷嘴、软管无老化、变形、损坏现象', group: '灭火器' },
+      { key: 'e5', text: '压把阀体金属件无严重损伤、变形、锈蚀等缺陷', group: '灭火器' },
+    ];
+    const EXTINGUISHER_ITEMS = [
+      { key: 'e1', text: '保险销、铅封完好，无丢失', group: '灭火器' },
+      { key: 'e2', text: '筒体无锈迹、变形现象', group: '灭火器' },
+      { key: 'e3', text: '铭牌完整清晰、有效期正常、压力表指示正常', group: '灭火器' },
+      { key: 'e4', text: '喷嘴、软管无老化、变形、损坏现象', group: '灭火器' },
+      { key: 'e5', text: '压把阀体金属件无严重损伤、变形、锈蚀等缺陷', group: '灭火器' },
+    ];
+    function getCheckItems(type) { return type === 'hydrant' ? HYDRANT_ITEMS : EXTINGUISHER_ITEMS; }
+
+    function getInspectorHistory() {
+      return appData.records
+        .sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .map(r => r.inspector)
+        .filter((n, i, arr) => n && arr.indexOf(n) === i);
+    }
+
+    function attachAutocomplete(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const wrapper = input.parentElement;
+      let listDiv = document.createElement('div');
+      listDiv.className = 'autocomplete-list';
+      wrapper.style.position = 'relative';
+      wrapper.appendChild(listDiv);
+      input.addEventListener('focus', () => { updateList(input.value); listDiv.style.display = 'block'; });
+      input.addEventListener('input', () => updateList(input.value));
+      input.addEventListener('blur', () => setTimeout(() => listDiv.style.display = 'none', 150));
+      function updateList(filter) {
+        const names = getInspectorHistory().filter(n => n.includes(filter));
+        listDiv.innerHTML = names.map(n => `<div class="autocomplete-item">${escapeHtml(n)}</div>`).join('');
+        listDiv.querySelectorAll('.autocomplete-item').forEach(item => {
+          item.addEventListener('mousedown', e => { input.value = item.textContent; listDiv.style.display = 'none'; e.preventDefault(); });
+        });
+        listDiv.style.display = names.length ? 'block' : 'none';
+      }
+    }
+
+    // ---------- Supabase 数据操作 ----------
+    async function addDeviceDb(device) {
+      const { error } = await supabase.from('devices').insert(device);
+      if (error) throw error;
+      appData.devices.push(device);
+    }
+    async function updateDeviceDb(id, updates) {
+      const { error } = await supabase.from('devices').update(updates).eq('id', id);
+      if (error) throw error;
+      const dev = getDeviceById(id);
+      if (dev) Object.assign(dev, updates);
+    }
+    async function deleteDeviceDb(id) {
+      const { error } = await supabase.from('devices').delete().eq('id', id);
+      if (error) throw error;
+      appData.devices = appData.devices.filter(d => d.id !== id);
+    }
+    async function addRecordDb(record) {
+      const { error } = await supabase.from('records').insert(recordToDb(record));
+      if (error) throw error;
+      appData.records.push(record);
+    }
+    async function updateRecordDb(id, updates) {
+      const dbUpdates = {};
+      if ('rectification' in updates) dbUpdates.rectification = updates.rectification;
+      const { error } = await supabase.from('records').update(dbUpdates).eq('id', id);
+      if (error) throw error;
+      const rec = appData.records.find(r => r.id === id);
+      if (rec) Object.assign(rec, updates);
+    }
+
+    // ---------- 按需加载月份 ----------
+    async function ensureMonthLoaded(year, month) {
+      const monthStr = `${year}-${String(month).padStart(2,'0')}`;
+      if (loadedMonths.has(monthStr)) return;
+      const nextMonth = month === 12 ? { year: year + 1, month: 1 } : { year, month: month + 1 };
+      const nextMonthStr = `${nextMonth.year}-${String(nextMonth.month).padStart(2,'0')}`;
+      showLoading('加载该月数据...');
+      const { data, error } = await supabase.from('records')
+        .select('*')
+        .gte('date', monthStr + '-01')
+        .lt('date', nextMonthStr + '-01')
+        .order('timestamp', { ascending: false });
+      hideLoading();
+      if (error) { showToast('数据加载失败'); return; }
+      if (data && data.length > 0) {
+        const existingIds = new Set(appData.records.map(r => r.id));
+        const newRecords = data.map(dbToRecord).filter(r => !existingIds.has(r.id));
+        if (newRecords.length > 0) appData.records.push(...newRecords);
+      }
+      loadedMonths.add(monthStr);
+    }
+
+    // ---------- 渲染 ----------
+    async function render() {
+      switch(currentView) {
+        case 'home': renderHome(); break;
+        case 'inspection': renderInspection(viewData.deviceId); break;
+        case 'success': renderSuccess(viewData); break;
+        case 'stats':
+          await ensureMonthLoaded(viewData.year, viewData.month);
+          renderStats(viewData.year, viewData.month);
+          break;
+        case 'rectification': renderRectification(viewData.recordId); break;
+        case 'history':
+          await ensureMonthLoaded(viewData.year, viewData.month);
+          renderHistory(viewData.year, viewData.month);
+          break;
+        case 'manage': renderManageDevices(); break;
+        default: renderHome();
+      }
+    }
+
+    function renderHome() {
+      appEl.innerHTML = `
+        <div class="navbar"><div class="nav-title">🧯 消防巡检系统</div></div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:48px;">🏫</div><h2>开欣幼儿园</h2>
+          <p style="color:#6b7280;">消防设备巡检管理</p>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:14px;">
+          <button class="btn btn-primary" onclick="navigate('stats')" style="flex:1;">📊 巡检统计</button>
+          <button class="btn btn-outline" onclick="navigate('history')" style="flex:1;">📅 历史记录</button>
+        </div>
+        <button class="btn btn-outline" style="width:100%;" onclick="navigate('manage')">⚙️ 设备管理</button>
+      `;
+    }
+
+    function renderManageDevices() {
+      appEl.innerHTML = `
+        <div class="navbar"><button class="nav-back" onclick="navigate('home')">←</button><div class="nav-title">⚙️ 设备管理</div></div>
+        <div class="card">
+          <div class="card-title">➕ 添加新点位</div>
+          <div class="form-group"><label>设备类型</label><select id="newType"><option value="hydrant">🛡️ 组合式消防栓</option><option value="extinguisher">🧯 灭火器</option></select></div>
+          <div class="form-group"><label>设备命名</label><input type="text" id="newName" placeholder="如：小一班灭火器A"></div>
+          <div class="form-group"><label>所在位置</label><input type="text" id="newLocation" placeholder="具体位置"></div>
+          <button class="btn btn-primary" id="saveDeviceBtn">保存点位</button>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 现有设备 (${appData.devices.length})</div>
+          ${appData.devices.map(d => `
+            <div class="device-row">
+              <div class="device-info">
+                <div class="device-name">${getDeviceIcon(d.type)} ${d.name}</div>
+                <div class="device-location">📍 ${d.location||''}</div>
+              </div>
+              <div style="display:flex; gap:4px;">
+                <button class="btn btn-sm btn-outline" onclick="editDevice('${d.id}')">✏️</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteDevice('${d.id}')">🗑</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('saveDeviceBtn').onclick = async () => {
+        const type = document.getElementById('newType').value;
+        const name = document.getElementById('newName').value.trim();
+        const location = document.getElementById('newLocation').value.trim();
+        if (!name) { showToast('请输入设备名称'); return; }
+        const btn = document.getElementById('saveDeviceBtn');
+        btn.disabled = true; btn.textContent = '保存中...';
+        try {
+          await addDeviceDb({ id: type+'_'+Date.now()+Math.random().toString(36).slice(2,6), type, name, location });
+          showToast('点位已添加');
+          render();
+        } catch(e) { showToast('保存失败: ' + e.message); }
+        btn.disabled = false; btn.textContent = '保存点位';
+      };
+    }
+
+    window.editDevice = async function(id) {
+      const device = getDeviceById(id);
+      if (!device) return;
+      const newName = prompt('修改设备名称', device.name);
+      if (newName === null) return;
+      const newLocation = prompt('修改位置', device.location || '');
+      if (newLocation === null) return;
+      try {
+        await updateDeviceDb(id, { name: newName.trim() || device.name, location: newLocation.trim() });
+        showToast('设备信息已更新');
+        render();
+      } catch(e) { showToast('更新失败: ' + e.message); }
+    };
+
+    window.deleteDevice = async function(id) {
+      if (!confirm('确定删除该点位？相关检查记录将保留。')) return;
+      try {
+        await deleteDeviceDb(id);
+        showToast('点位已删除');
+        if (currentView === 'manage') render();
+        else if (currentView === 'stats') navigate('stats');
+        else navigate('home');
+      } catch(e) { showToast('删除失败: ' + e.message); }
+    };
+
+    function renderInspection(deviceId) {
+      const device = getDeviceById(deviceId);
+      if (!device) { showToast('设备不存在'); navigate('home'); return; }
+      const items = getCheckItems(device.type);
+      const isHydrant = device.type === 'hydrant';
+      let itemsHtml = '';
+      function generateItemHtml(item, num) {
+        return `<div class="checklist-item" data-key="${item.key}">
+          <div class="item-row"><div class="item-number">${num}</div><div class="item-label">${item.text}</div>
+            <div class="toggle-group"><button class="toggle-btn pass" data-action="pass">✓</button><button class="toggle-btn fail" data-action="fail">✗</button></div>
+          </div>
+          <div class="issue-detail"><textarea placeholder="请描述异常情况..."></textarea></div>
+        </div>`;
+      }
+      if (isHydrant) {
+        itemsHtml += '<div style="font-weight:700; color:var(--primary); margin:12px 0 8px;">🚿 消防栓部分</div>';
+        items.filter(i=>i.group==='消防栓').forEach((item,idx) => itemsHtml += generateItemHtml(item, idx+1));
+        itemsHtml += '<div style="font-weight:700; color:var(--primary); margin:12px 0 8px;">🧯 灭火器部分</div>';
+        items.filter(i=>i.group==='灭火器').forEach((item,idx) => itemsHtml += generateItemHtml(item, idx+1));
+      } else {
+        items.forEach((item,idx) => itemsHtml += generateItemHtml(item, idx+1));
+      }
+      appEl.innerHTML = `
+        <div class="navbar"><button class="nav-back" onclick="navigate('home')">←</button><div class="nav-title">${isHydrant?'🛡️ 组合式消防栓':'🧯 灭火器'}检查</div></div>
+        <div class="card"><div style="font-weight:700;">${device.name}</div><div style="color:#6b7280;">📍 ${device.location||''}</div></div>
+        <div class="card"><div class="card-title">📋 检查项目 <span class="badge">逐项确认</span></div><div id="checkItems">${itemsHtml}</div></div>
+        <div class="card">
+          <div class="form-row">
+            <div class="form-group"><label>📅 检查日期</label><input type="date" id="inspectDate" value="${new Date().toISOString().split('T')[0]}"></div>
+            <div class="form-group"><label>👤 检查人</label><input type="text" id="inspectPerson" placeholder="姓名" value="${escapeHtml(appData.inspector||'')}"></div>
+          </div>
+          <button class="btn btn-primary" id="submitBtn">✅ 提交检查结果</button>
+        </div>
+      `;
+      const container = document.getElementById('checkItems');
+      container.addEventListener('click', (e) => {
+        const btn = e.target.closest('.toggle-btn');
+        if (!btn) return;
+        const itemDiv = btn.closest('.checklist-item');
+        itemDiv.querySelector('.toggle-btn.pass').classList.remove('active');
+        itemDiv.querySelector('.toggle-btn.fail').classList.remove('active');
+        if (btn.dataset.action === 'pass') { btn.classList.add('active'); itemDiv.classList.remove('issue'); }
+        else { btn.classList.add('active'); itemDiv.classList.add('issue'); }
+      });
+      document.getElementById('submitBtn').onclick = async () => {
+        const itemStatuses = [];
+        let hasIssue = false;
+        for (let item of items) {
+          const itemDiv = container.querySelector(`[data-key="${item.key}"]`);
+          const passActive = itemDiv.querySelector('.toggle-btn.pass').classList.contains('active');
+          const failActive = itemDiv.querySelector('.toggle-btn.fail').classList.contains('active');
+          if (!passActive && !failActive) { showToast(`请确认"${item.text}"`); return; }
+          const status = passActive ? 'pass' : 'fail';
+          const desc = failActive ? itemDiv.querySelector('textarea').value.trim() : '';
+          if (status === 'fail' && !desc) { showToast(`请填写"${item.text}"异常说明`); return; }
+          if (status === 'fail') hasIssue = true;
+          itemStatuses.push({ key: item.key, text: item.text, status, description: desc, group: item.group });
+        }
+        const date = document.getElementById('inspectDate').value;
+        const person = document.getElementById('inspectPerson').value.trim();
+        if (!date) { showToast('请选择日期'); return; }
+        if (!person) { showToast('请填写检查人'); return; }
+        appData.inspector = person;
+        const record = {
+          id: Date.now().toString(), deviceId: device.id, deviceName: device.name, type: device.type,
+          date, inspector: person, items: itemStatuses,
+          overall: hasIssue ? 'abnormal' : 'normal',
+          timestamp: new Date().toISOString(), rectification: null,
+        };
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true; btn.textContent = '提交中...';
+        try {
+          await addRecordDb(record);
+          navigate('success', { record, device });
+        } catch(e) { showToast('提交失败: ' + e.message); }
+        btn.disabled = false; btn.textContent = '✅ 提交检查结果';
+      };
+      setTimeout(() => attachAutocomplete('inspectPerson'), 100);
+    }
+
+    function renderSuccess({ record, device }) {
+      appEl.innerHTML = `
+        <div class="card" style="text-align:center; padding:30px;">
+          <div style="font-size:56px;">✅</div><h2>提交成功</h2><p>${device.name} 检查完成</p>
+          <p style="color:${record.overall==='normal'?'#2a9d8f':'#e76f51'}; font-weight:600;">${record.overall==='normal'?'设备状态正常':'存在异常项，请及时处理'}</p>
+          <div style="display:flex; gap:10px; margin-top:16px;">
+            <button class="btn btn-outline" onclick="navigate('stats')">📊 统计</button>
+            <button class="btn btn-primary" onclick="navigate('home')">🏠 返回首页</button>
+          </div>
+        </div>`;
+    }
+
+    function renderStats(year, month) {
+      if (!year || !month) { const now = new Date(); year = now.getFullYear(); month = now.getMonth() + 1; }
+      const monthStr = `${year}-${String(month).padStart(2,'0')}`;
+      const recordsThisMonth = appData.records.filter(r => r.date.startsWith(monthStr));
+      const checkedDeviceIds = new Set(recordsThisMonth.map(r => r.deviceId));
+      const total = appData.devices.length;
+      const checkedCount = checkedDeviceIds.size;
+      const uncheckedCount = total - checkedCount;
+      const abnormalUnrectified = recordsThisMonth.filter(r => r.overall === 'abnormal' && !r.rectification);
+      const abnormalCount = abnormalUnrectified.length;
+
+      appEl.innerHTML = `
+        <div class="navbar">
+          <button class="nav-back" onclick="navigate('home')">←</button>
+          <div class="nav-title">📊 巡检统计</div>
+        </div>
+        <div class="card">
+          <div class="month-selector">
+            <button onclick="navigate('stats',{year:${month===1?year-1:year},month:${month===1?12:month-1}})">◀</button>
+            <span>${year}年${month}月</span>
+            <button onclick="navigate('stats',{year:${month===12?year+1:year},month:${month===12?1:month+1}})">▶</button>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">总点位</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:#2a9d8f;">${checkedCount}</div><div class="stat-label">本月已检</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:#e76f51;">${uncheckedCount}</div><div class="stat-label">本月未检</div></div>
+          </div>
+          ${abnormalCount > 0 ? `<div class="card" style="background:#fef2f2; text-align:center; font-weight:600;">⚠️ ${abnormalCount} 处异常待整改</div>` : ''}
+        </div>
+        <div class="card">
+          <div class="card-title">📌 本月点位状态</div>
+          ${appData.devices.map(d => {
+            const monthRecords = recordsThisMonth.filter(r => r.deviceId === d.id);
+            let statusText = '未检查', dotClass = '', rectBtn = '';
+            if (monthRecords.length > 0) {
+              const latestRec = monthRecords.sort((a,b) => b.date.localeCompare(a.date))[0];
+              if (latestRec.overall === 'abnormal') {
+                if (latestRec.rectification) { statusText = '✅已整改'; dotClass = 'checked'; }
+                else { statusText = '⚠️异常'; dotClass = 'abnormal'; rectBtn = `<button class="btn btn-sm" style="background:#fef2f2;color:#dc2626;" onclick="event.stopPropagation();navigate('rectification',{recordId:'${latestRec.id}'})">🔧</button>`; }
+              } else { statusText = '✅正常'; dotClass = 'checked'; }
+            }
+            return `
+              <div class="device-row">
+                <div class="device-info" onclick="navigate('inspection',{deviceId:'${d.id}'})" style="cursor:pointer;">
+                  <div class="device-name"><span class="status-dot ${dotClass}"></span>${getDeviceIcon(d.type)} ${d.name}</div>
+                  <div class="device-location">📍 ${d.location||''} · ${statusText}</div>
+                </div>
+                <div style="display:flex; gap:4px;">
+                  ${rectBtn}
+                  <button class="btn btn-sm btn-outline" onclick="event.stopPropagation();navigate('inspection',{deviceId:'${d.id}'})">📝</button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderRectification(recordId) {
+      const record = appData.records.find(r => r.id === recordId);
+      if (!record) { showToast('记录不存在'); navigate('stats'); return; }
+      const rect = record.rectification || {};
+      appEl.innerHTML = `
+        <div class="navbar"><button class="nav-back" onclick="navigate('stats')">←</button><div class="nav-title">🔧 异常整改</div></div>
+        <div class="card"><h3>${record.deviceName}</h3><p>检查日期：${record.date} · 检查人：${record.inspector}</p>
+          <div><strong>异常项：</strong>${record.items.filter(i=>i.status==='fail').map(i=>i.text).join('；')}</div>
+        </div>
+        <div class="card">
+          <div class="form-group"><label>整改日期</label><input type="date" id="rectDate" value="${rect.date||new Date().toISOString().split('T')[0]}"></div>
+          <div class="form-group"><label>整改人</label><input type="text" id="rectPerson" value="${escapeHtml(rect.person||appData.inspector||'')}"></div>
+          <div class="form-group"><label>整改情况说明</label><textarea id="rectDesc" rows="3">${escapeHtml(rect.description||'')}</textarea></div>
+          <button class="btn btn-primary" id="saveRectBtn">💾 保存整改结果</button>
+        </div>`;
+      document.getElementById('saveRectBtn').onclick = async () => {
+        const date = document.getElementById('rectDate').value;
+        const person = document.getElementById('rectPerson').value.trim();
+        const desc = document.getElementById('rectDesc').value.trim();
+        if (!date || !person || !desc) { showToast('请完整填写'); return; }
+        const rectData = { date, person, description: desc };
+        const btn = document.getElementById('saveRectBtn');
+        btn.disabled = true; btn.textContent = '保存中...';
+        try {
+          await updateRecordDb(recordId, { rectification: rectData });
+          showToast('整改已保存');
+          navigate('stats');
+        } catch(e) { showToast('保存失败: ' + e.message); }
+        btn.disabled = false; btn.textContent = '💾 保存整改结果';
+      };
+    }
+
+    function renderHistory(year, month) {
+      if (!year || !month) { const now = new Date(); year = now.getFullYear(); month = now.getMonth() + 1; }
+      const monthStr = `${year}-${String(month).padStart(2,'0')}`;
+      const recordsInMonth = appData.records.filter(r => r.date.startsWith(monthStr));
+      const checkedDeviceSet = new Set(recordsInMonth.map(r => r.deviceId));
+      const missedDevices = appData.devices.filter(d => !checkedDeviceSet.has(d.id));
+      const abnormalRecords = recordsInMonth.filter(r => r.overall === 'abnormal');
+      const rectifiedCount = abnormalRecords.filter(r => r.rectification).length;
+      const unrectifiedCount = abnormalRecords.length - rectifiedCount;
+
+      appEl.innerHTML = `
+        <div class="navbar"><button class="nav-back" onclick="navigate('home')">←</button><div class="nav-title">📅 历史记录</div></div>
+        <div class="card">
+          <div class="month-selector">
+            <button onclick="navigate('history',{year:${month===1?year-1:year},month:${month===1?12:month-1}})">◀</button>
+            <span>${year}年${month}月</span>
+            <button onclick="navigate('history',{year:${month===12?year+1:year},month:${month===12?1:month+1}})">▶</button>
+          </div>
+          <div class="search-box"><input type="text" id="searchInput" placeholder="🔍 搜索设备或检查人"></div>
+          <div class="stats-row">
+            <div class="stat-box"><div class="stat-num">${recordsInMonth.length}</div><div class="stat-label">检查次数</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:#2a9d8f;">${recordsInMonth.length - abnormalRecords.length}</div><div class="stat-label">正常</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:#e76f51;">${unrectifiedCount}</div><div class="stat-label">未整改</div></div>
+          </div>
+          <p><strong>📌 漏检设备：</strong>${missedDevices.map(d=>d.name).join('、') || '无'}</p>
+          <div id="abnormalContainer">
+            ${abnormalRecords.length ? `<div class="card" style="background:#fef2f2;"><strong>⚠️ 异常记录</strong>
+              ${abnormalRecords.map(r => `
+                <div style="margin-top:6px; padding:8px; background:white; border-radius:8px;">
+                  <div><strong>${r.deviceName}</strong> (${r.date})</div>
+                  <div style="font-size:13px;">异常项：${r.items.filter(i=>i.status==='fail').map(i=>i.text).join('；')}</div>
+                  ${r.rectification ? `<span class="rectified-badge">✅ 已整改：${r.rectification.description} (${r.rectification.date})</span>` : '<span class="unrectified-badge">⏳ 未整改</span>'}
+                </div>`).join('')}
+            </div>` : ''}
+          </div>
+          <details style="margin-top:10px;"><summary>📋 全部明细 (${recordsInMonth.length}条)</summary>
+            <div id="allRecords">${recordsInMonth.sort((a,b)=>b.date.localeCompare(a.date)).map(r => `
+              <div style="padding:8px; border-bottom:1px solid #eee;">
+                <div><strong>${r.date}</strong> ${r.deviceName} - ${r.overall==='normal'?'✅正常':'⚠️异常'}</div>
+                <div style="font-size:12px; color:gray;">检查人：${r.inspector}</div>
+              </div>`).join('')}</div>
+          </details>
+        </div>`;
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', e => {
+          const kw = e.target.value.trim().toLowerCase();
+          const items = document.querySelectorAll('#allRecords div');
+          items.forEach(item => item.style.display = item.textContent.toLowerCase().includes(kw) ? '' : 'none');
+        });
+      }
+    }
+
+    // 挂载到 window（供 onclick 属性使用）
+    window.navigate = navigate;
+    window.deleteDevice = deleteDevice;
+    window.editDevice = editDevice;
+
+    // ---------- 初始化 ----------
+    async function init() {
+      showLoading('正在连接数据库...');
+
+      // 计算近12个月的窗口（本月 + 往前11个月）
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth() + 1;
+      let oldestYear = curYear, oldestMonth = curMonth - 11;
+      if (oldestMonth <= 0) { oldestMonth += 12; oldestYear -= 1; }
+      const oldestMonthStr = `${oldestYear}-${String(oldestMonth).padStart(2,'0')}`;
+
+      // 标记已加载的月份
+      for (let i = 0; i < 12; i++) {
+        let m = curMonth - i, y = curYear;
+        if (m <= 0) { m += 12; y -= 1; }
+        loadedMonths.add(`${y}-${String(m).padStart(2,'0')}`);
+      }
+
+      // 并行拉取设备 + 近12个月记录
+      const [devRes, recRes] = await Promise.all([
+        supabase.from('devices').select('*').order('created_at', { ascending: true }),
+        supabase.from('records').select('*').gte('date', oldestMonthStr + '-01').order('timestamp', { ascending: false })
+      ]);
+
+      if (devRes.error) {
+        loadingEl.innerHTML = `<div class="error-banner">
+          <p>❌ 数据库连接失败</p><p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${devRes.error.message}</p>
+          <button class="btn btn-primary btn-sm" onclick="location.reload()">🔄 重试</button>
+        </div>`;
+        return;
+      }
+      if (recRes.error) {
+        loadingEl.innerHTML = `<div class="error-banner">
+          <p>❌ 记录加载失败</p><p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${recRes.error.message}</p>
+          <button class="btn btn-primary btn-sm" onclick="location.reload()">🔄 重试</button>
+        </div>`;
+        return;
+      }
+
+      appData.devices = devRes.data || [];
+      appData.records = (recRes.data || []).map(dbToRecord);
+
+      // 同步默认设备：如果数据库中缺失默认设备，自动插入
+      const deviceIds = new Set(appData.devices.map(d => d.id));
+      const missingDefaults = DEFAULT_DEVICES.filter(d => !deviceIds.has(d.id));
+      if (missingDefaults.length > 0) {
+        showLoading('正在初始化默认设备...');
+        const { error } = await supabase.from('devices').insert(missingDefaults);
+        if (!error) {
+          appData.devices.push(...missingDefaults);
+        }
+      }
+
+      hideLoading();
+
+      // 路由分发
+      const params = new URLSearchParams(window.location.search);
+      const qrId = params.get('id'), qrType = params.get('type');
+      if (qrId && qrType) {
+        const device = getDeviceById(qrId);
+        if (device) {
+          navigate('inspection', { deviceId: qrId });
+        } else {
+          const qrName = params.get('name') || '未知设备';
+          if (confirm(`设备"${qrName}"未录入，是否添加并检查？`)) {
+            const newDevice = { id: qrId, type: qrType, name: qrName, location: '' };
+            try {
+              await addDeviceDb(newDevice);
+            } catch(e) {
+              showToast('添加设备失败: ' + e.message);
+              navigate('home');
+              return;
+            }
+            navigate('inspection', { deviceId: qrId });
+          } else {
+            navigate('home');
+          }
+        }
+      } else {
+        const now = new Date();
+        navigate('stats', { year: now.getFullYear(), month: now.getMonth() + 1 });
+      }
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
